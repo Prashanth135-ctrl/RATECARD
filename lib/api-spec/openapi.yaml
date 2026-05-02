@@ -3,13 +3,20 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: RateCard API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: proposals
+    description: Proposal management
+  - name: calculations
+    description: Rate calculations and history
+  - name: ai
+    description: AI-powered content generation
+
 paths:
   /healthz:
     get:
@@ -24,6 +31,181 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /proposals:
+    get:
+      operationId: listProposals
+      tags: [proposals]
+      summary: List all proposals
+      responses:
+        "200":
+          description: List of proposals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Proposal"
+    post:
+      operationId: createProposal
+      tags: [proposals]
+      summary: Create a new proposal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProposalBody"
+      responses:
+        "201":
+          description: Created proposal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Proposal"
+
+  /proposals/{id}:
+    get:
+      operationId: getProposal
+      tags: [proposals]
+      summary: Get a proposal by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Proposal details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Proposal"
+        "404":
+          description: Not found
+    put:
+      operationId: updateProposal
+      tags: [proposals]
+      summary: Update a proposal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProposalBody"
+      responses:
+        "200":
+          description: Updated proposal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Proposal"
+    delete:
+      operationId: deleteProposal
+      tags: [proposals]
+      summary: Delete a proposal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /proposals/{id}/share:
+    get:
+      operationId: getProposalByShareToken
+      tags: [proposals]
+      summary: Get a proposal by share token (public)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Public proposal view
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Proposal"
+        "404":
+          description: Not found
+
+  /calculations:
+    get:
+      operationId: listCalculations
+      tags: [calculations]
+      summary: List rate calculation history
+      responses:
+        "200":
+          description: List of past calculations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RateCalculation"
+    post:
+      operationId: saveCalculation
+      tags: [calculations]
+      summary: Save a rate calculation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCalculationBody"
+      responses:
+        "201":
+          description: Saved calculation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RateCalculation"
+
+  /calculations/stats:
+    get:
+      operationId: getCalculationStats
+      tags: [calculations]
+      summary: Aggregated stats across all saved calculations
+      responses:
+        "200":
+          description: Stats summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalculationStats"
+
+  /ai/generate-proposal-content:
+    post:
+      operationId: generateProposalContent
+      tags: [ai]
+      summary: Generate intro paragraph and terms via Claude
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateProposalContentBody"
+      responses:
+        "200":
+          description: Generated content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedProposalContent"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +216,289 @@ components:
       required:
         - status
 
+    Deliverable:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        estimatedHours:
+          type: number
+        revisionRounds:
+          type: integer
+      required:
+        - id
+        - name
+        - estimatedHours
+        - revisionRounds
+
+    RateResult:
+      type: object
+      properties:
+        hourlyLow:
+          type: number
+        hourlyMid:
+          type: number
+        hourlyHigh:
+          type: number
+        projectMinimumLow:
+          type: number
+        projectMinimumMid:
+          type: number
+        projectMinimumHigh:
+          type: number
+        retainerLow:
+          type: number
+        retainerMid:
+          type: number
+        retainerHigh:
+          type: number
+      required:
+        - hourlyLow
+        - hourlyMid
+        - hourlyHigh
+        - projectMinimumLow
+        - projectMinimumMid
+        - projectMinimumHigh
+        - retainerLow
+        - retainerMid
+        - retainerHigh
+
+    CreateProposalBody:
+      type: object
+      properties:
+        clientName:
+          type: string
+        projectTitle:
+          type: string
+        niche:
+          type: string
+          enum: [design, dev, writing, video, marketing]
+        experienceRange:
+          type: string
+          enum: ["0-2", "3-5", "6-10", "10+"]
+        market:
+          type: string
+          enum: [US, UK, EU, Asia, Other]
+        projectType:
+          type: string
+          enum: [hourly, fixed, retainer]
+        deliverables:
+          type: array
+          items:
+            $ref: "#/components/schemas/Deliverable"
+        rates:
+          $ref: "#/components/schemas/RateResult"
+        introParagraph:
+          type: string
+        termsSection:
+          type: string
+        status:
+          type: string
+          enum: [draft, sent, accepted]
+          default: draft
+      required:
+        - clientName
+        - projectTitle
+        - niche
+        - experienceRange
+        - market
+        - projectType
+        - deliverables
+        - rates
+
+    UpdateProposalBody:
+      type: object
+      properties:
+        clientName:
+          type: string
+        projectTitle:
+          type: string
+        deliverables:
+          type: array
+          items:
+            $ref: "#/components/schemas/Deliverable"
+        rates:
+          $ref: "#/components/schemas/RateResult"
+        introParagraph:
+          type: string
+        termsSection:
+          type: string
+        status:
+          type: string
+          enum: [draft, sent, accepted]
+
+    Proposal:
+      type: object
+      properties:
+        id:
+          type: string
+        shareToken:
+          type: string
+        clientName:
+          type: string
+        projectTitle:
+          type: string
+        niche:
+          type: string
+        experienceRange:
+          type: string
+        market:
+          type: string
+        projectType:
+          type: string
+        deliverables:
+          type: array
+          items:
+            $ref: "#/components/schemas/Deliverable"
+        rates:
+          $ref: "#/components/schemas/RateResult"
+        introParagraph:
+          type: string
+        termsSection:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - shareToken
+        - clientName
+        - projectTitle
+        - niche
+        - experienceRange
+        - market
+        - projectType
+        - deliverables
+        - rates
+        - status
+        - createdAt
+        - updatedAt
+
+    CreateCalculationBody:
+      type: object
+      properties:
+        niche:
+          type: string
+          enum: [design, dev, writing, video, marketing]
+        experienceRange:
+          type: string
+          enum: ["0-2", "3-5", "6-10", "10+"]
+        market:
+          type: string
+          enum: [US, UK, EU, Asia, Other]
+        projectType:
+          type: string
+          enum: [hourly, fixed, retainer]
+        rates:
+          $ref: "#/components/schemas/RateResult"
+        label:
+          type: string
+      required:
+        - niche
+        - experienceRange
+        - market
+        - projectType
+        - rates
+
+    RateCalculation:
+      type: object
+      properties:
+        id:
+          type: string
+        niche:
+          type: string
+        experienceRange:
+          type: string
+        market:
+          type: string
+        projectType:
+          type: string
+        rates:
+          $ref: "#/components/schemas/RateResult"
+        label:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - niche
+        - experienceRange
+        - market
+        - projectType
+        - rates
+        - createdAt
+
+    CalculationStats:
+      type: object
+      properties:
+        totalCalculations:
+          type: integer
+        totalProposals:
+          type: integer
+        avgHourlyMid:
+          type: number
+        mostCommonNiche:
+          type: string
+        mostCommonMarket:
+          type: string
+        recentCalculations:
+          type: array
+          items:
+            $ref: "#/components/schemas/RateCalculation"
+      required:
+        - totalCalculations
+        - totalProposals
+        - avgHourlyMid
+        - mostCommonNiche
+        - mostCommonMarket
+        - recentCalculations
+
+    GenerateProposalContentBody:
+      type: object
+      properties:
+        niche:
+          type: string
+        experienceRange:
+          type: string
+        market:
+          type: string
+        projectType:
+          type: string
+        clientName:
+          type: string
+        projectTitle:
+          type: string
+        deliverables:
+          type: array
+          items:
+            $ref: "#/components/schemas/Deliverable"
+        rates:
+          $ref: "#/components/schemas/RateResult"
+      required:
+        - niche
+        - experienceRange
+        - market
+        - projectType
+        - clientName
+        - projectTitle
+        - deliverables
+        - rates
+
+    GeneratedProposalContent:
+      type: object
+      properties:
+        introParagraph:
+          type: string
+        termsSection:
+          type: string
+      required:
+        - introParagraph
+        - termsSection

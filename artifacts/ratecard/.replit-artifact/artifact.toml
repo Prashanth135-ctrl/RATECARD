@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "RateCard"
+version = "1.0.0"
+id = "artifacts/ratecard"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25944
+
+[services.development]
+run = "pnpm --filter @workspace/ratecard run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ratecard", "run", "build" ]
+publicDir = "artifacts/ratecard/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25944"
+BASE_PATH = "/"
