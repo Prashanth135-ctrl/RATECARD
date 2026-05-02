@@ -7,6 +7,8 @@ import Calculator from "@/pages/calculator";
 import History from "@/pages/history";
 import ProposalForm from "@/pages/proposal-form";
 import ProposalView from "@/pages/proposal-view";
+import PaymentSuccess from "@/pages/payment-success";
+import Upgrade from "@/pages/upgrade";
 
 const queryClient = new QueryClient();
 
@@ -18,6 +20,8 @@ function Router() {
       <Route path="/proposal/new" component={ProposalForm} />
       <Route path="/proposal/:id" component={ProposalForm} />
       <Route path="/proposal/:id/view" component={ProposalView} />
+      <Route path="/payment/success" component={PaymentSuccess} />
+      <Route path="/upgrade" component={Upgrade} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -34,6 +38,7 @@ function App() {
                 <a href="/" className="font-bold text-xl tracking-tight text-primary">RateCard</a>
                 <nav className="flex gap-4">
                   <a href="/history" className="text-sm font-medium hover:text-primary transition-colors">History</a>
+                  <a href="/upgrade" className="text-sm font-medium hover:text-primary transition-colors">Pro</a>
                 </nav>
               </div>
             </header>

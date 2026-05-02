@@ -14,7 +14,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { CALCULATE_RATES } from "@/lib/rate-logic";
 import { jsPDF } from "jspdf";
-import { RefreshCw, FileText, Share2, Save, Plus, Trash2 } from "lucide-react";
+import { RefreshCw, FileText, Share2, Save, Plus, Trash2, DollarSign, Zap } from "lucide-react";
+import { isProUser } from "@/lib/pro-status";
 
 export default function ProposalForm() {
   const params = useParams();
@@ -39,6 +40,9 @@ export default function ProposalForm() {
   const [deliverables, setDeliverables] = useState<any[]>([]);
   const [introParagraph, setIntroParagraph] = useState("");
   const [termsSection, setTermsSection] = useState("");
+  const [paymentAmount, setPaymentAmount] = useState("");
+
+  const isPro = isProUser();
 
   // Extract query params for prefilling if new
   useEffect(() => {
@@ -59,9 +63,10 @@ export default function ProposalForm() {
       setExperienceRange(proposal.experienceRange);
       setMarket(proposal.market);
       setProjectType(proposal.projectType);
-      setDeliverables(proposal.deliverables || []);
+      setDeliverables((proposal.deliverables as any[]) || []);
       setIntroParagraph(proposal.introParagraph || "");
       setTermsSection(proposal.termsSection || "");
+      setPaymentAmount(proposal.paymentAmount ?? "");
     }
   }, [proposal, isNew]);
 
@@ -69,7 +74,8 @@ export default function ProposalForm() {
     const rates = CALCULATE_RATES(niche, experienceRange, market);
     const data = {
       clientName, projectTitle, niche, experienceRange, market, projectType,
-      deliverables, introParagraph, termsSection, rates
+      deliverables, introParagraph, termsSection, rates,
+      paymentAmount: paymentAmount || null,
     };
 
     if (isNew) {
@@ -197,9 +203,15 @@ export default function ProposalForm() {
           </Button>
           {!isNew && (
             <>
-              <Button variant="secondary" className="gap-2 bg-primary/10 text-primary hover:bg-primary/20" onClick={exportPDF}>
-                <FileText className="w-4 h-4" /> PDF
-              </Button>
+              {isPro ? (
+                <Button variant="secondary" className="gap-2 bg-primary/10 text-primary hover:bg-primary/20" onClick={exportPDF}>
+                  <FileText className="w-4 h-4" /> PDF
+                </Button>
+              ) : (
+                <Button variant="outline" className="gap-2 text-muted-foreground" onClick={() => window.location.href = "/upgrade"}>
+                  <Zap className="w-4 h-4" /> PDF (Pro)
+                </Button>
+              )}
               <Button className="gap-2" onClick={handleShare}>
                 <Share2 className="w-4 h-4" /> Share Link
               </Button>
@@ -288,15 +300,21 @@ export default function ProposalForm() {
                 <CardTitle>Proposal Content</CardTitle>
                 <CardDescription>Review and edit the written sections</CardDescription>
               </div>
-              <Button 
-                variant="default" 
-                className="gap-2" 
-                onClick={handleGenerateAI}
-                disabled={generateContent.isPending}
-              >
-                <RefreshCw className={`w-4 h-4 ${generateContent.isPending ? 'animate-spin' : ''}`} /> 
-                {generateContent.isPending ? "Generating..." : "Generate with AI"}
-              </Button>
+              {isPro ? (
+                <Button 
+                  variant="default" 
+                  className="gap-2" 
+                  onClick={handleGenerateAI}
+                  disabled={generateContent.isPending}
+                >
+                  <RefreshCw className={`w-4 h-4 ${generateContent.isPending ? 'animate-spin' : ''}`} /> 
+                  {generateContent.isPending ? "Generating..." : "Generate with AI"}
+                </Button>
+              ) : (
+                <Button variant="outline" className="gap-2 text-muted-foreground border-dashed" onClick={() => window.location.href = "/upgrade"}>
+                  <Zap className="w-4 h-4 text-primary" /> Upgrade to Use AI
+                </Button>
+              )}
             </CardHeader>
             <CardContent className="p-6 space-y-6">
               <div className="space-y-3">
@@ -322,10 +340,30 @@ export default function ProposalForm() {
             </CardContent>
           </Card>
           
-          <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 text-center">
-            <div className="text-sm font-bold text-primary tracking-widest uppercase mb-2">Calculated Total Value</div>
-            <div className="text-4xl font-black">${CALCULATE_RATES(niche, experienceRange, market).hourlyMid * deliverables.reduce((acc, d) => acc + (d.estimatedHours || 0), 0)}</div>
-            <div className="text-sm text-muted-foreground mt-1">Based on {deliverables.reduce((acc, d) => acc + (d.estimatedHours || 0), 0)} total hours</div>
+          <div className="bg-primary/5 border border-primary/20 rounded-xl p-6">
+            <div className="text-center mb-6">
+              <div className="text-sm font-bold text-primary tracking-widest uppercase mb-2">Calculated Total Value</div>
+              <div className="text-4xl font-black">${CALCULATE_RATES(niche, experienceRange, market).hourlyMid * deliverables.reduce((acc, d) => acc + (d.estimatedHours || 0), 0)}</div>
+              <div className="text-sm text-muted-foreground mt-1">Based on {deliverables.reduce((acc, d) => acc + (d.estimatedHours || 0), 0)} total hours</div>
+            </div>
+            <div className="border-t border-primary/10 pt-4 space-y-2">
+              <label className="text-sm font-bold text-primary tracking-wide uppercase flex items-center gap-2">
+                <DollarSign className="w-4 h-4" /> Payment Request (optional)
+              </label>
+              <div className="flex items-center gap-2">
+                <span className="text-muted-foreground font-medium">$</span>
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={paymentAmount}
+                  onChange={e => setPaymentAmount(e.target.value)}
+                  placeholder="e.g. 500 — shows a Pay Now button on the client link"
+                  className="font-medium"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">Set a deposit amount and clients can pay via Stripe from their proposal link.</p>
+            </div>
           </div>
         </div>
       </div>

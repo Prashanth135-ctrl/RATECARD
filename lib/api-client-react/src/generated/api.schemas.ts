@@ -90,6 +90,7 @@ export interface CreateProposalBody {
   introParagraph?: string;
   termsSection?: string;
   status?: CreateProposalBodyStatus;
+  paymentAmount?: string | null;
 }
 
 export type UpdateProposalBodyStatus =
@@ -109,6 +110,7 @@ export interface UpdateProposalBody {
   introParagraph?: string;
   termsSection?: string;
   status?: UpdateProposalBodyStatus;
+  paymentAmount?: string | null;
 }
 
 export interface Proposal {
@@ -125,6 +127,9 @@ export interface Proposal {
   introParagraph?: string;
   termsSection?: string;
   status: string;
+  paymentAmount?: string | null;
+  paymentStatus: string;
+  stripePaymentIntentId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -214,3 +219,23 @@ export interface GeneratedProposalContent {
   introParagraph: string;
   termsSection: string;
 }
+
+export interface CreateCheckoutSessionBody {
+  proposalId: string;
+}
+
+export interface CheckoutSessionResponse {
+  url: string;
+  sessionId: string;
+}
+
+export interface VerifySessionResponse {
+  success: boolean;
+  type: string;
+  customerEmail?: string | null;
+  proposalId?: string | null;
+}
+
+export type VerifyPaymentSessionParams = {
+  sessionId: string;
+};

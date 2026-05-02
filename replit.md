@@ -12,14 +12,17 @@ A freelance rate calculator and proposal generation tool built with React + Vite
 
 **Pages:**
 - `/` — 4-step rate calculator (niche → experience → market → project type) with smart rate output (low/mid/high ranges)
-- `/proposal/new` — Proposal builder with scope builder, AI content generation, PDF export, and share link
+- `/proposal/new` — Proposal builder with scope builder, AI content generation (Pro), PDF export (Pro), payment amount input, and share link
 - `/proposal/:id` — Edit existing proposal
-- `/proposal/:id/view` — Public shareable proposal view for clients
+- `/proposal/:id/view` — Public shareable proposal view for clients, with Pay Now button if payment amount set
 - `/history` — Rate calculation history with stats
+- `/upgrade` — RateCard Pro subscription page ($9/mo via Stripe)
+- `/payment/success` — Post-payment confirmation page (handles both proposal payments and subscriptions)
 
 ### Backend (`artifacts/api-server/`)
 - Express server with Drizzle ORM + PostgreSQL
 - Anthropic Claude integration (via Replit AI Integrations proxy) for generating proposal intro paragraphs and terms
+- Stripe integration for payment processing
 - All routes under `/api/` prefix
 
 **API Routes:**
@@ -29,9 +32,16 @@ A freelance rate calculator and proposal generation tool built with React + Vite
 - `GET/POST /api/calculations` — List and save rate calculations
 - `GET /api/calculations/stats` — Aggregated stats
 - `POST /api/ai/generate-proposal-content` — Generate intro + terms via Claude
+- `POST /api/payments/create-checkout-session` — Create Stripe Checkout for proposal deposit payment
+- `POST /api/payments/create-subscription-checkout` — Create Stripe Checkout for Pro subscription ($9/mo)
+- `GET /api/payments/verify-session` — Verify a completed Stripe Checkout session (also updates proposal payment status)
+- `POST /api/payments/webhook` — Stripe webhook handler for async payment confirmation
 
 ### Database Schema (`lib/db/src/schema/`)
-- `proposals` table — stores full proposal data including deliverables (jsonb) and rates (jsonb)
+- `proposals` table — stores full proposal data including deliverables (jsonb), rates (jsonb), and payment fields:
+  - `paymentAmount` — optional deposit amount set by the freelancer
+  - `paymentStatus` — `none` | `paid`
+  - `stripePaymentIntentId` — set when payment is confirmed
 - `calculations` table — stores rate calculation history
 
 ### Shared Libraries
@@ -52,6 +62,13 @@ A freelance rate calculator and proposal generation tool built with React + Vite
 ## AI Integration
 Uses Replit AI Integrations (Anthropic) — no user API key needed. Billed to Replit credits.
 Environment variables: `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`, `AI_INTEGRATIONS_ANTHROPIC_API_KEY`
+
+## Payment Integration (Stripe)
+Requires environment secrets: `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`
+- NOTE: Stripe Replit connector was dismissed by user. Keys must be set manually in the Secrets tab.
+- Pro status is stored in localStorage (`rc_pro` key) after a successful subscription checkout
+- Pro features: AI proposal generation, PDF export
+- Client payment: freelancer sets a deposit amount on a proposal; clients pay via Stripe Checkout from the public proposal link
 
 ## Development
 - Frontend: `pnpm --filter @workspace/ratecard run dev`

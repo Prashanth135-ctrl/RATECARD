@@ -18,7 +18,9 @@ import type {
 
 import type {
   CalculationStats,
+  CheckoutSessionResponse,
   CreateCalculationBody,
+  CreateCheckoutSessionBody,
   CreateProposalBody,
   GenerateProposalContentBody,
   GeneratedProposalContent,
@@ -26,6 +28,8 @@ import type {
   Proposal,
   RateCalculation,
   UpdateProposalBody,
+  VerifyPaymentSessionParams,
+  VerifySessionResponse,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -849,6 +853,280 @@ export function useGetCalculationStats<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetCalculationStatsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a Stripe Checkout session for a proposal payment
+ */
+export const getCreateCheckoutSessionUrl = () => {
+  return `/api/payments/create-checkout-session`;
+};
+
+export const createCheckoutSession = async (
+  createCheckoutSessionBody: CreateCheckoutSessionBody,
+  options?: RequestInit,
+): Promise<CheckoutSessionResponse> => {
+  return customFetch<CheckoutSessionResponse>(getCreateCheckoutSessionUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createCheckoutSessionBody),
+  });
+};
+
+export const getCreateCheckoutSessionMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCheckoutSession>>,
+    TError,
+    { data: BodyType<CreateCheckoutSessionBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCheckoutSession>>,
+  TError,
+  { data: BodyType<CreateCheckoutSessionBody> },
+  TContext
+> => {
+  const mutationKey = ["createCheckoutSession"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCheckoutSession>>,
+    { data: BodyType<CreateCheckoutSessionBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createCheckoutSession(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCheckoutSessionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCheckoutSession>>
+>;
+export type CreateCheckoutSessionMutationBody =
+  BodyType<CreateCheckoutSessionBody>;
+export type CreateCheckoutSessionMutationError = ErrorType<void>;
+
+/**
+ * @summary Create a Stripe Checkout session for a proposal payment
+ */
+export const useCreateCheckoutSession = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCheckoutSession>>,
+    TError,
+    { data: BodyType<CreateCheckoutSessionBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createCheckoutSession>>,
+  TError,
+  { data: BodyType<CreateCheckoutSessionBody> },
+  TContext
+> => {
+  return useMutation(getCreateCheckoutSessionMutationOptions(options));
+};
+
+/**
+ * @summary Create a Stripe Checkout session for a Pro subscription
+ */
+export const getCreateSubscriptionCheckoutUrl = () => {
+  return `/api/payments/create-subscription-checkout`;
+};
+
+export const createSubscriptionCheckout = async (
+  options?: RequestInit,
+): Promise<CheckoutSessionResponse> => {
+  return customFetch<CheckoutSessionResponse>(
+    getCreateSubscriptionCheckoutUrl(),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+};
+
+export const getCreateSubscriptionCheckoutMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createSubscriptionCheckout>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createSubscriptionCheckout>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["createSubscriptionCheckout"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createSubscriptionCheckout>>,
+    void
+  > = () => {
+    return createSubscriptionCheckout(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateSubscriptionCheckoutMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createSubscriptionCheckout>>
+>;
+
+export type CreateSubscriptionCheckoutMutationError = ErrorType<void>;
+
+/**
+ * @summary Create a Stripe Checkout session for a Pro subscription
+ */
+export const useCreateSubscriptionCheckout = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createSubscriptionCheckout>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createSubscriptionCheckout>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getCreateSubscriptionCheckoutMutationOptions(options));
+};
+
+/**
+ * @summary Verify a completed Stripe Checkout session
+ */
+export const getVerifyPaymentSessionUrl = (
+  params: VerifyPaymentSessionParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/payments/verify-session?${stringifiedParams}`
+    : `/api/payments/verify-session`;
+};
+
+export const verifyPaymentSession = async (
+  params: VerifyPaymentSessionParams,
+  options?: RequestInit,
+): Promise<VerifySessionResponse> => {
+  return customFetch<VerifySessionResponse>(
+    getVerifyPaymentSessionUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getVerifyPaymentSessionQueryKey = (
+  params?: VerifyPaymentSessionParams,
+) => {
+  return [`/api/payments/verify-session`, ...(params ? [params] : [])] as const;
+};
+
+export const getVerifyPaymentSessionQueryOptions = <
+  TData = Awaited<ReturnType<typeof verifyPaymentSession>>,
+  TError = ErrorType<void>,
+>(
+  params: VerifyPaymentSessionParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof verifyPaymentSession>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getVerifyPaymentSessionQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof verifyPaymentSession>>
+  > = ({ signal }) =>
+    verifyPaymentSession(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof verifyPaymentSession>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type VerifyPaymentSessionQueryResult = NonNullable<
+  Awaited<ReturnType<typeof verifyPaymentSession>>
+>;
+export type VerifyPaymentSessionQueryError = ErrorType<void>;
+
+/**
+ * @summary Verify a completed Stripe Checkout session
+ */
+
+export function useVerifyPaymentSession<
+  TData = Awaited<ReturnType<typeof verifyPaymentSession>>,
+  TError = ErrorType<void>,
+>(
+  params: VerifyPaymentSessionParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof verifyPaymentSession>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getVerifyPaymentSessionQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

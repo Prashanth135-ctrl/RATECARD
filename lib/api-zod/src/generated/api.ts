@@ -49,6 +49,9 @@ export const ListProposalsResponseItem = zod.object({
   introParagraph: zod.string().optional(),
   termsSection: zod.string().optional(),
   status: zod.string(),
+  paymentAmount: zod.string().nullish(),
+  paymentStatus: zod.string(),
+  stripePaymentIntentId: zod.string().nullish(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -90,6 +93,7 @@ export const CreateProposalBody = zod.object({
   status: zod
     .enum(["draft", "sent", "accepted"])
     .default(createProposalBodyStatusDefault),
+  paymentAmount: zod.string().nullish(),
 });
 
 /**
@@ -130,6 +134,9 @@ export const GetProposalResponse = zod.object({
   introParagraph: zod.string().optional(),
   termsSection: zod.string().optional(),
   status: zod.string(),
+  paymentAmount: zod.string().nullish(),
+  paymentStatus: zod.string(),
+  stripePaymentIntentId: zod.string().nullish(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -170,6 +177,7 @@ export const UpdateProposalBody = zod.object({
   introParagraph: zod.string().optional(),
   termsSection: zod.string().optional(),
   status: zod.enum(["draft", "sent", "accepted"]).optional(),
+  paymentAmount: zod.string().nullish(),
 });
 
 export const UpdateProposalResponse = zod.object({
@@ -203,6 +211,9 @@ export const UpdateProposalResponse = zod.object({
   introParagraph: zod.string().optional(),
   termsSection: zod.string().optional(),
   status: zod.string(),
+  paymentAmount: zod.string().nullish(),
+  paymentStatus: zod.string(),
+  stripePaymentIntentId: zod.string().nullish(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -252,6 +263,9 @@ export const GetProposalByShareTokenResponse = zod.object({
   introParagraph: zod.string().optional(),
   termsSection: zod.string().optional(),
   status: zod.string(),
+  paymentAmount: zod.string().nullish(),
+  paymentStatus: zod.string(),
+  stripePaymentIntentId: zod.string().nullish(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -334,6 +348,40 @@ export const GetCalculationStatsResponse = zod.object({
       createdAt: zod.coerce.date(),
     }),
   ),
+});
+
+/**
+ * @summary Create a Stripe Checkout session for a proposal payment
+ */
+export const CreateCheckoutSessionBody = zod.object({
+  proposalId: zod.string(),
+});
+
+export const CreateCheckoutSessionResponse = zod.object({
+  url: zod.string(),
+  sessionId: zod.string(),
+});
+
+/**
+ * @summary Create a Stripe Checkout session for a Pro subscription
+ */
+export const CreateSubscriptionCheckoutResponse = zod.object({
+  url: zod.string(),
+  sessionId: zod.string(),
+});
+
+/**
+ * @summary Verify a completed Stripe Checkout session
+ */
+export const VerifyPaymentSessionQueryParams = zod.object({
+  sessionId: zod.coerce.string(),
+});
+
+export const VerifyPaymentSessionResponse = zod.object({
+  success: zod.boolean(),
+  type: zod.string(),
+  customerEmail: zod.string().nullish(),
+  proposalId: zod.string().nullish(),
 });
 
 /**

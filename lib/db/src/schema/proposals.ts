@@ -22,6 +22,9 @@ export const proposalsTable = pgTable("proposals", {
   introParagraph: text("intro_paragraph"),
   termsSection: text("terms_section"),
   status: text("status").notNull().default("draft"),
+  paymentAmount: text("payment_amount"),
+  paymentStatus: text("payment_status").notNull().default("none"),
+  stripePaymentIntentId: text("stripe_payment_intent_id"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
