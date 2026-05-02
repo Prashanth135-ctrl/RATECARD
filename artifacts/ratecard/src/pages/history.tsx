@@ -56,7 +56,7 @@ export default function History() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="font-bold">${calc.rates.hourlyMid}/hr</div>
+                  <div className="font-bold">${(calc.rates as { hourlyMid: number }).hourlyMid}/hr</div>
                   <div className="text-xs text-muted-foreground capitalize">{calc.projectType}</div>
                 </div>
               </div>

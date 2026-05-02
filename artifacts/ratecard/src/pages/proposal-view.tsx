@@ -54,7 +54,7 @@ export default function ProposalView() {
               <CardTitle className="text-muted-foreground uppercase text-xs tracking-widest">Base</CardTitle>
             </CardHeader>
             <CardContent className="text-center">
-              <div className="text-3xl font-bold">${proposal.rates.hourlyLow}/hr</div>
+              <div className="text-3xl font-bold">${(proposal.rates as { hourlyLow: number; hourlyMid: number; hourlyHigh: number }).hourlyLow}/hr</div>
             </CardContent>
           </Card>
           <Card className="border-primary bg-primary/5 shadow-md">
@@ -62,7 +62,7 @@ export default function ProposalView() {
               <CardTitle className="text-primary uppercase text-xs tracking-widest">Recommended</CardTitle>
             </CardHeader>
             <CardContent className="text-center">
-              <div className="text-4xl font-black text-primary">${proposal.rates.hourlyMid}/hr</div>
+              <div className="text-4xl font-black text-primary">${(proposal.rates as { hourlyLow: number; hourlyMid: number; hourlyHigh: number }).hourlyMid}/hr</div>
             </CardContent>
           </Card>
           <Card className="border-border">
@@ -70,7 +70,7 @@ export default function ProposalView() {
               <CardTitle className="text-muted-foreground uppercase text-xs tracking-widest">Premium</CardTitle>
             </CardHeader>
             <CardContent className="text-center">
-              <div className="text-3xl font-bold">${proposal.rates.hourlyHigh}/hr</div>
+              <div className="text-3xl font-bold">${(proposal.rates as { hourlyLow: number; hourlyMid: number; hourlyHigh: number }).hourlyHigh}/hr</div>
             </CardContent>
           </Card>
         </div>

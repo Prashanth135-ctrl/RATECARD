@@ -30,7 +30,7 @@ const MARKETS = [
 
 const PROJECT_TYPES = [
   { id: "hourly", label: "Hourly Rate", desc: "Best for fluid scope and maintenance" },
-  { id: "project", label: "Project Based", desc: "Best for defined deliverables" },
+  { id: "fixed", label: "Project Based", desc: "Best for defined deliverables" },
   { id: "retainer", label: "Retainer", desc: "Best for ongoing advisory" }
 ];
 

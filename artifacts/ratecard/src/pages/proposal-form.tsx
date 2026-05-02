@@ -105,12 +105,17 @@ export default function ProposalForm() {
       return;
     }
     
+    const rates = CALCULATE_RATES(niche, experienceRange, market);
     generateContent.mutate({
       data: {
         clientName,
         projectTitle,
         deliverables,
-        niche
+        niche,
+        experienceRange,
+        market,
+        projectType: (projectType as "hourly" | "fixed" | "retainer") || "fixed",
+        rates,
       }
     }, {
       onSuccess: (res) => {
